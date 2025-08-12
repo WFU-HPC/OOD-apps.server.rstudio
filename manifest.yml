@@ -1,0 +1,14 @@
+---
+name: RStudio
+category: Interactive Apps
+subcategory: "00. Programming and IDEs"
+role: batch_connect
+description: |
+  This app will launch an RStudio server on one or more nodes.
+metadata:
+  field_of_science:
+    - "statistics"
+  class_sta379: "STA379"
+  profile_msba: "Data Exploration"
+tile:
+  sub_caption: ""

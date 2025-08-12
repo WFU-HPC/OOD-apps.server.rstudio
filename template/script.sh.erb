@@ -1,0 +1,60 @@
+#!/usr/bin/env bash
+
+# make sure module command is available
+. /usr/share/Modules/init/bash
+
+# Purge the module environment to avoid conflicts
+module purge
+
+# load pre-defined versions from the list
+module load <%= context.version %>
+
+# enable extra modules if specified
+module load <%= extra_mods.to_s %>
+
+# go to working_dir
+export WORKING_DIR=<%= working_dir.to_s %>
+
+# create server configuration
+export RSTUDIO_CONFIG_DIR=$PWD      # system config
+export RSTUDIO_DATA_HOME=$PWD       # per-session storage
+export RSTUDIO_AUTH="$PWD/bin/auth"
+
+cat <<-EOF > ${RSTUDIO_CONFIG_DIR}/rserver.conf
+server-user=$USER
+www-port=$port
+auth-none=0
+auth-pam-helper-path=$RSTUDIO_AUTH
+auth-encrypt-password=0
+auth-timeout-minutes=0
+database-config-file=${RSTUDIO_CONFIG_DIR}/database.conf
+server-data-dir=/scratch/$SLURM_JOB_ID
+server-app-armor-enabled=0
+EOF
+
+cat <<-EOF > ${RSTUDIO_CONFIG_DIR}/rsession.conf
+session-timeout-minutes=0
+session-timeout-suspend=0
+session-save-action-default=no
+session-quit-child-processes-on-exit=1
+r-restore-workspace=0
+session-default-working-dir=$WORKING_DIR
+EOF
+
+cat <<-EOF > ${RSTUDIO_CONFIG_DIR}/logging.conf
+[*]
+log-level=info
+logger-type=file
+log-dir=${RSTUDIO_CONFIG_DIR}/sessions
+EOF
+
+cat <<-EOF > ${RSTUDIO_CONFIG_DIR}/database.conf
+provider=sqlite
+directory=$RSTUDIO_CONFIG_DIR
+pool-size=$SLURM_CPUS_ON_NODE
+EOF
+
+mkdir -p ${RSTUDIO_CONFIG_DIR}/sessions
+
+# start server
+rserver 2>&1
