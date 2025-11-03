@@ -9,6 +9,7 @@ metadata:
   field_of_science:
     - "statistics"
   class_sta379: "STA379"
+  profile_sta279: "Student Apps"
   profile_msba: "Data Exploration"
 tile:
   sub_caption: ""
